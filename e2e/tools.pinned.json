@@ -59,11 +59,11 @@
     },
     "profile": {
       "sha256": {
-        "profile-v0.13.0-aarch64-apple-darwin.tar.gz": "b3b516de66832f683e785122681a4f45799b51c3db66fe6cafa5f1153324a3c4",
-        "profile-v0.13.0-x86_64-apple-darwin.tar.gz": "a67f8cb78ba757ed9327781b9c6cb862480ceede19ed3f4fcd65ea51399e5aeb",
-        "profile-v0.13.0-x86_64-unknown-linux-gnu.tar.gz": "6058a5e62321d98590b9e6a66039b3f081af1b813bc5b2d08cfd04eb5fd2832b"
+        "profile-v0.14.0-aarch64-apple-darwin.tar.gz": "532c86f2d381140518d5fe6407a29735894bc9d4f0e3dd1054e04a624317fd15",
+        "profile-v0.14.0-x86_64-apple-darwin.tar.gz": "12ca54ffbb2748506c0a621f8fe703b516026b18b7a9bbabce18e6c0db7b89cd",
+        "profile-v0.14.0-x86_64-unknown-linux-gnu.tar.gz": "98ff96b9f8dcd478c261c3eb43370b5a4281eb79e7bb98dcca552de09f258542"
       },
-      "tag": "v0.13.0"
+      "tag": "v0.14.0"
     },
     "rvl": {
       "sha256": {
