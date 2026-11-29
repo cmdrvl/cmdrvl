@@ -18,11 +18,11 @@
     },
     "benchmark": {
       "sha256": {
-        "benchmark-v0.5.0-aarch64-apple-darwin.tar.gz": "999e7cb59e136b1a9d25d36a84731b30b8e226aba9a81c7eadc0a0df06fb11a0",
-        "benchmark-v0.5.0-x86_64-apple-darwin.tar.gz": "312d0b5d1f98ec53d99ecd7157229d3b7b13e96198602b9d0a9485776e93ea7c",
-        "benchmark-v0.5.0-x86_64-unknown-linux-gnu.tar.gz": "b23867d759f2d97d8f9e23b0f32539f2d5fa307e58a9a35bb6d144750e083e05"
+        "benchmark-v0.5.1-aarch64-apple-darwin.tar.gz": "f5721d35015c0cf5966648b5ced613b21a83bb0029a196274948c5dc524171ce",
+        "benchmark-v0.5.1-x86_64-apple-darwin.tar.gz": "4ace4cded29b5247876f079ef40be5bd292e83d746a4bf30789ad3a41918ed81",
+        "benchmark-v0.5.1-x86_64-unknown-linux-gnu.tar.gz": "83059a40ce0ddaf2616f91fc22e682d984050194b02188b00cfdf73f19d7ec87"
       },
-      "tag": "v0.5.0"
+      "tag": "v0.5.1"
     },
     "fingerprint": {
       "sha256": {
