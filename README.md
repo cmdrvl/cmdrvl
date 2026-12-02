@@ -12,7 +12,7 @@ For the full end-to-end architectural blueprint — the **L0–L10 Epistemic Tow
 
 ## Why `cmdrvl` exists
 
-The CMD+RVL spine ships focused, deterministic Rust tools — `shape`, `rvl`, `profile`, `verify`, `benchmark`, `assess`, `fingerprint`, `vacuum`, `hashbytes`, `lock`, `pack`, `canon`, `decoding`, `twinning`, `veil`, and `airlock` — so AI coding agents get **verifiable facts instead of guesses** about data.
+The CMD+RVL spine ships focused, deterministic Rust tools — `shape`, `rvl`, `profile`, `verify`, `coverage`, `benchmark`, `assess`, `fingerprint`, `vacuum`, `hashbytes`, `lock`, `pack`, `canon`, `decoding`, `twinning`, `veil`, and `airlock` — so AI coding agents get **verifiable facts instead of guesses** about data.
 
 Chaining standalone binaries works for custom pipelines, but an agent in the driver's seat needs **one cold-start orientation call, one token-bounded control grammar (`brief` / `delta` / `frontier`), typed `next_actions[]`, and zero-ceremony composition** across local checks, synthetic twins, and sealed receipts without leaking raw sensitive data into model context.
 
@@ -51,7 +51,7 @@ cmdrvl receipt old.csv new.csv --key loan_id --out ./receipt/
 ## Architecture direction
 
 - **One coherent abstraction tower ([docs/SYSTEM_ARCHITECTURE.md](./docs/SYSTEM_ARCHITECTURE.md)):** Every command projects into the same compact, token-bounded `control.v0`-compatible envelope (`verdict`, `boundary`, `coverage`, `unknowns[]`, `budget`, `refs{}`, typed `next_actions[]` with `effect_class`) so agents spend context only on answer-changing frontiers and turn-over-turn deltas.
-- **Pure, deterministic spine leaves & shared libraries:** `shape`, `rvl`, `profile`, `verify`, `benchmark`, `assess`, `fingerprint`, `vacuum`, `hashbytes`, `lock`, `pack`, `canon`, `decoding`, and `veil` hook mode remain fast, synchronous, `#![forbid(unsafe_code)]` Rust crates governed by [`spine-rules`](https://github.com/cmdrvl/spine-rules) and [`evidence-protocol`](https://github.com/cmdrvl/evidence-protocol), sharing [`tabular`](https://github.com/cmdrvl/tabular) for deterministic CSV/TSV/JSONL/Parquet/XLSX parsing.
+- **Pure, deterministic spine leaves & shared libraries:** `shape`, `rvl`, `profile`, `verify`, `coverage`, `benchmark`, `assess`, `fingerprint`, `vacuum`, `hashbytes`, `lock`, `pack`, `canon`, `decoding`, and `veil` hook mode remain fast, synchronous, `#![forbid(unsafe_code)]` Rust crates governed by [`spine-rules`](https://github.com/cmdrvl/spine-rules) and [`evidence-protocol`](https://github.com/cmdrvl/evidence-protocol), sharing [`tabular`](https://github.com/cmdrvl/tabular) for deterministic CSV/TSV/JSONL/Parquet/XLSX parsing.
 - **Extensible porcelain with atomic sealing:** `cmdrvl` owns the canonical binary name with git-style `cmdrvl-<subcommand>` plugin dispatch on `$PATH` (never shadowing built-ins), atomic two-phase `pack seal` + `pack verify` receipts, and zero unnecessary async runtime overhead on local CLI/twin shells.
 - **Monotone zero-retention boundaries by default:** Pairs [`veil`](https://github.com/cmdrvl/veil) (ingress OS sandbox + broker + flag policy) and [`airlock`](https://github.com/cmdrvl/airlock) (egress wire gate + signed manifests + protected-corpus Bloom filters) over shared [`boundary-detectors`](https://github.com/cmdrvl/boundary-detectors) so agents inspect, diff, verify, and seal sensitive datasets without pulling raw bytes into model context.
 
@@ -62,7 +62,7 @@ cmdrvl receipt old.csv new.csv --key loan_id --out ./receipt/
 While `cmdrvl` is under construction, the individual open-source tools are available now via Homebrew:
 
 ```bash
-brew install cmdrvl/tap/{vacuum,cmdrvl-hash,fingerprint,profile,lock,shape,rvl,verify,cmdrvl-benchmark,assess,canon,pack,twinning,veil,airlock}
+brew install cmdrvl/tap/{vacuum,cmdrvl-hash,fingerprint,profile,lock,shape,rvl,redline,verify,coverage,decoding,cmdrvl-benchmark,assess,canon,pack,twinning,veil,airlock}
 ```
 
 See [github.com/cmdrvl](https://github.com/cmdrvl) for the full tool catalog, and the [Agent Operator Guide (`AGENT_PROMPT.md`)](https://github.com/cmdrvl/.github/blob/main/profile/AGENT_PROMPT.md) or [System Prompt (`SYSTEM_PROMPT.md`)](https://github.com/cmdrvl/.github/blob/main/profile/SYSTEM_PROMPT.md) for AI coding agent usage.
