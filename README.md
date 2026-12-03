@@ -2,7 +2,7 @@
 
 > *One CLI front door for deterministic, agent-native data workflows.*
 
-Install the wrapper and the three tools used by `diff` from the CMD+RVL Homebrew tap.
+Install the wrapper and its local workflow tools from the CMD+RVL Homebrew tap.
 
 ```bash
 brew install cmdrvl/tap/cmdrvl
@@ -13,14 +13,23 @@ Prebuilt binaries and signed checksums are available on the [GitHub Releases pag
 If you already have a different `cmdrvl` earlier on PATH, run the Homebrew binary directly with `"$(brew --prefix)/bin/cmdrvl" --version`.
 
 ```bash
-cmdrvl doctor --json
-cmdrvl diff old.parquet new.parquet --key loan_id --json
-cmdrvl diff old.md new.md --json
+cmdrvl orient --json
+cmdrvl inspect data.xlsx --sheet Holdings --json
+cmdrvl diff old.parquet new.parquet --key loan_id,property_id --json
+cmdrvl check data.parquet --rules rules.yaml --coverage coverage.yaml --json
+cmdrvl ground --claims claims.jsonl --bind filing=filing.htm --lock source.lock.json --json
+cmdrvl chart render margins.yaml --data margins.csv --svg out.svg --png out.png --json
 ```
 
-For CSV, TSV, JSONL, Parquet, and Excel, `diff` runs `shape` first. If the tables are compatible, it returns the `rvl` report. Otherwise it returns the `shape` result and stops. Plain text, Markdown, and HTML use `redline`. The wrapper preserves each tool's report format, redacts data values by default, and disables witness recording for diff. Exit 0 indicates a positive result, 1 indicates a domain result such as a change or incompatible inputs, and 2 indicates a refusal or usage error.
+For CSV, TSV, JSONL, Parquet, and Excel, `diff` runs `shape` first and stops if the inputs are incompatible. Compatible inputs go to `rvl`. Plain text, Markdown, HTML, and XML go to `redline`. Pass a comma-separated composite key or repeat `--key` on `inspect` and `diff`. For `ground`, provide `--lock` to check an existing pin. With no lock supplied, the command pins the sources for that run.
 
-Use `cmdrvl capabilities --json` or `cmdrvl --describe` for the same embedded operator contract, `cmdrvl --schema` for the doctor schema, and `cmdrvl robot-docs guide` for agent instructions. `cmdrvl --robot-triage` reports which diff tools are present on PATH and how to install missing tools. Built-in discovery does not run the discovered executables.
+`orient` looks for spine binaries and extensions on PATH, checks locally visible activity, and gives typed next actions for missing tools. With `--view full`, it probes tool versions and health, hashes executables and workspace policy files, and lists extension paths. Add `--probe-plugins` to let full orientation invoke extensions with `--describe`. An unobserved boundary is reported as unknown.
+
+Workflow JSON now uses the shared `control.v0` envelope. Read `verdict`, `coverage`, and `answer` for the outcome and summary. Exit 0 indicates a positive result, 1 indicates a domain result such as a change or incompatible inputs, and 2 indicates a refusal or usage error. The wrapper disables witness recording for these workflows. Output is redacted by default. For supported commands, `--explicit --view full` requests the leaf report after Veil authorizes all input paths.
+
+Use `--view full` for more detail or `--view frontier --cursor N` for a page of answer-changing unknowns. Save a local checkpoint with `--checkpoint`, then use the `refs.handoff` value with `cmdrvl handoff load REF --json` or re-run the same workflow with `--view delta --since REF`. Handoffs store file paths and content hashes locally under `~/.cmdrvl/state/cmdrvl/handoffs`. Set `CMDRVL_STATE_DIR` to choose another location. A handoff load refuses when an input has drifted. Workflows can export a metadata-only, local-artifact `inquiry.v0` with `--emit-inquiry PATH`.
+
+Use `cmdrvl capabilities --json` or `cmdrvl --describe` for the operator contract, `cmdrvl --schema` for the doctor schema, `cmdrvl --control-schema` for workflow and handoff reports, and `cmdrvl robot-docs guide` for agent instructions.
 
 External commands installed as `cmdrvl-<name>` on PATH receive the arguments after `cmdrvl <name>`. Built-in names take precedence. Extensions control their own output, side effects, and exit status.
 
@@ -43,29 +52,11 @@ Chaining standalone binaries works for custom pipelines, but an agent in the dri
 ## Planned surface
 
 ```bash
-# 1. One-call cold-start orientation (boundary posture + installed fleet + active state + safe next actions)
-cmdrvl orient --json
-cmdrvl doctor --json
-cmdrvl capabilities --json
-
-# 2. Zero-retention single-file structural inspection (CSV, TSV, JSONL, Parquet, XLSX)
-cmdrvl inspect data.xlsx --sheet Holdings --view brief --json
-
-# 3. Structural comparability gate + minimal change explanation (shape -> rvl for tabular; redline for HTML/prose)
-cmdrvl diff old.parquet new.parquet --key loan_id --view brief --json
-cmdrvl diff old.parquet new.parquet --key loan_id --view delta --since blake3:... --json
-cmdrvl diff fy2025-10k.htm fy2026-10k.htm --view brief --json
-
-# 4. Declared constraint checks, coverage adequacy, quote grounding, and grounded charts (verify, coverage, chart)
-cmdrvl check data.parquet --rules rules.yaml --coverage spec.yaml --json
-cmdrvl ground --claims claims.jsonl --bind filing=fy2026-10k.htm --lock source.lock.json --json
-cmdrvl chart render margins.yaml --data margins.csv --lock source.lock.json --assess assess.json --svg out.svg --png out.png --json
-
-# 5. Ephemeral synthetic twin & sealed zero-retention agent workstation (twinning + veil + airlock)
+# Ephemeral synthetic twin and sealed workstation
 cmdrvl twin up --schema schema.sql --port 0 --json
 cmdrvl sandbox --twin --egress airlock -- claude
 
-# 6. Sealed, offline-verifiable receipt, boundary-gated publish, and 6-month cold re-verification (portal + airlock + covenant + pack)
+# Sealed receipts, boundary-gated publishing, and offline verification
 cmdrvl receipt old.csv new.csv --key loan_id --out ./receipt/
 cmdrvl publish --pack ./receipt/ --policy portal.yaml --covenant covenant.yaml --out ./published/
 cmdrvl verify ./published/ --json

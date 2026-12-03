@@ -10,7 +10,7 @@ const CONTRACT: &str = include_str!("../operator.json");
 golden_rules_suite! {
     binary: BIN,
     operator_json: CONTRACT,
-    source_files: &["src/main.rs"],
+    source_files: &["src/main.rs", "src/control.rs", "src/workflows.rs"],
     fixture_refusal_args: &["diff", "old.csv", "new.txt", "--json"],
 }
 

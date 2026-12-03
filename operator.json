@@ -1,29 +1,36 @@
 {
   "schema_version": "operator.v1",
   "name": "cmdrvl",
-  "tool_version": "0.1.0",
-  "contract_version": "1.0.0",
+  "tool_version": "0.2.0",
+  "contract_version": "2.0.0",
   "description": "One CLI for deterministic CMD+RVL data workflows",
   "repository": "https://github.com/cmdrvl/cmdrvl",
   "license": "MIT",
   "agent_guide": "https://github.com/cmdrvl/.github/blob/main/profile/AGENT_PROMPT.md",
   "invocation": {
     "binary": "cmdrvl",
-    "usage": ["cmdrvl diff OLD NEW [OPTIONS]", "cmdrvl doctor [health|capabilities|triage] [--json]", "cmdrvl --robot-triage"],
-    "output_schema": "cmdrvl.doctor.v1",
+    "usage": ["cmdrvl orient --json", "cmdrvl diff OLD NEW [OPTIONS]", "cmdrvl doctor [health|capabilities|triage] [--json]", "cmdrvl --robot-triage"],
+    "output_schema": "control.v0",
     "json_flag": "--json"
   },
   "options": [
     {"flag": "--describe", "description": "Print the embedded operator contract"},
     {"flag": "--schema", "description": "Print the doctor JSON Schema"},
+    {"flag": "--control-schema", "description": "Print the shared control and handoff JSON Schema"},
     {"flag": "--version", "description": "Print the binary version"},
     {"flag": "--robot-triage", "description": "Alias for doctor triage --json"}
   ],
   "commands": [
     {"name": "capabilities", "usage": "cmdrvl capabilities --json", "description": "Print the embedded operator contract"},
     {"name": "robot-docs", "usage": "cmdrvl robot-docs guide", "description": "Print the agent guide"},
-    {"name": "doctor", "usage": "cmdrvl doctor [health|capabilities|triage] [--json]", "description": "Check the embedded contract and find diff tools on PATH"},
-    {"name": "diff", "usage": "cmdrvl diff OLD NEW [--key COLUMN] [--profile PATH] [--non-numeric] [--json]", "description": "Return the redacted shape, rvl or redline outcome without recording a witness"}
+    {"name": "doctor", "usage": "cmdrvl doctor [health|capabilities|triage] [--json]", "description": "Check the embedded contract and find spine tools on PATH"},
+    {"name": "orient", "usage": "cmdrvl orient [--workspace PATH] [--view VIEW] --json", "description": "Read workspace posture, fleet health, active state, and next actions"},
+    {"name": "handoff", "usage": "cmdrvl handoff load REF --json", "description": "Load a content-addressed checkpoint after checking for input drift"},
+    {"name": "inspect", "usage": "cmdrvl inspect FILE [--sheet SHEET] [--key COLUMN] --json", "description": "Inspect table structure and optional composite keys"},
+    {"name": "diff", "usage": "cmdrvl diff OLD NEW [--key COLUMN] [--profile PATH] [--non-numeric] --json", "description": "Compare tables or documents with redacted output"},
+    {"name": "check", "usage": "cmdrvl check FILE [--rules PATH] [--coverage PATH] --json", "description": "Evaluate table constraints and population coverage"},
+    {"name": "ground", "usage": "cmdrvl ground --claims FILE --bind NAME=FILE [--lock PATH] --json", "description": "Verify cited claims against source documents"},
+    {"name": "chart", "usage": "cmdrvl chart render|audit|verify [OPTIONS] --json", "description": "Render, audit, or verify a grounded chart"}
   ],
   "exit_codes": {
     "0": {"meaning": "Positive result or successful discovery", "domain": "positive"},
@@ -37,10 +44,20 @@
     {"code": "E_TOOL_EXEC", "message": "The required executable failed to launch"},
     {"code": "E_PLUGIN_NAME", "message": "The external subcommand name is invalid"},
     {"code": "E_PLUGIN_NOT_FOUND", "message": "The external subcommand executable is missing from PATH"},
+    {"code": "E_INPUT", "message": "An input file or locator could not be read"},
+    {"code": "E_JSON", "message": "A JSON artifact was invalid or unreadable"},
+    {"code": "E_HANDOFF", "message": "The checkpoint could not be loaded for this workflow"},
+    {"code": "E_HANDOFF_DRIFT", "message": "The checkpoint or an input does not match its content reference"},
+    {"code": "E_OUTPUT_EXISTS", "message": "The requested output path already exists"},
+    {"code": "E_TOOL_REPORT", "message": "A delegated tool did not emit a JSON report"},
+    {"code": "E_PROFILE", "message": "A composite-key profile could not be generated"},
+    {"code": "E_LOCK", "message": "A declared source could not be locked"},
+    {"code": "E_NEED_KEY", "message": "The comparison requires a stable key"},
+    {"code": "E_BOUNDARY", "message": "Veil did not authorize explicit output"},
     {"code": "E_IO", "message": "The wrapper could not complete output I/O"}
   ],
-  "env_vars": [{"name": "PATH", "description": "Find spine tools and external subcommands"}],
+  "env_vars": [{"name": "PATH", "description": "Find spine tools and external subcommands"}, {"name": "CMDRVL_STATE_DIR", "description": "Override the local checkpoint directory"}],
   "formats": ["json", "text"],
-  "side_effects": {"reads_files": true, "writes_files": false, "network": false, "writes_witness": false, "notes": "Built-in discovery is read-only. Diff reads its inputs through spine tools. External subcommands control their own side effects."},
-  "pipeline": {"upstream": ["shape", "rvl", "redline"], "downstream": []}
+  "side_effects": {"reads_files": true, "writes_files": true, "network": false, "writes_witness": false, "notes": "Discovery is read-only by default. Workflows can write requested chart artifacts, inquiry files, or checkpoints. Composite keys and rule compilation use temporary files. Extensions control their own side effects."},
+  "pipeline": {"upstream": ["shape", "rvl", "redline", "profile", "verify", "coverage", "chart", "lock", "veil"], "downstream": []}
 }

@@ -193,9 +193,14 @@ jobs:
               lines += ["  end"]
           lines += [
               "",
+              '  depends_on "cmdrvl/tap/chart"',
+              '  depends_on "cmdrvl/tap/coverage"',
+              '  depends_on "cmdrvl/tap/lock"',
+              '  depends_on "cmdrvl/tap/profile"',
               '  depends_on "cmdrvl/tap/redline"',
               '  depends_on "cmdrvl/tap/rvl"',
               '  depends_on "cmdrvl/tap/shape"',
+              '  depends_on "cmdrvl/tap/verify"',
               "",
               "  def install",
               '    bin.install "cmdrvl"',
