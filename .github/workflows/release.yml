@@ -4,9 +4,17 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to rebuild, such as v0.1.0
+        required: true
+        type: string
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -22,6 +30,8 @@ jobs:
           - { target: x86_64-pc-windows-msvc, os: windows-latest, ext: zip }
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -30,7 +40,7 @@ jobs:
         shell: bash
         run: |
           version=$(cargo pkgid --locked | sed 's/.*[#@]//')
-          test "$GITHUB_REF" = "refs/tags/v$version"
+          test "$RELEASE_TAG" = "v$version"
       - run: cargo test --locked --target ${{ matrix.target }}
       - run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Package Unix archive
@@ -41,18 +51,18 @@ jobs:
         run: |
           mkdir -p dist
           cp "target/$TARGET/release/cmdrvl" LICENSE README.md dist/
-          tar -czf "cmdrvl-$GITHUB_REF_NAME-$TARGET.tar.gz" -C dist cmdrvl LICENSE README.md
+          tar -czf "cmdrvl-$RELEASE_TAG-$TARGET.tar.gz" -C dist cmdrvl LICENSE README.md
       - name: Package Windows archive
         if: matrix.ext == 'zip'
         shell: pwsh
         env:
           TARGET: ${{ matrix.target }}
         run: |
-          Compress-Archive -Path "target/$env:TARGET/release/cmdrvl.exe", LICENSE, README.md -DestinationPath "cmdrvl-${env:GITHUB_REF_NAME}-${env:TARGET}.zip"
+          Compress-Archive -Path "target/$env:TARGET/release/cmdrvl.exe", LICENSE, README.md -DestinationPath "cmdrvl-${env:RELEASE_TAG}-${env:TARGET}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: cmdrvl-${{ matrix.target }}
-          path: cmdrvl-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}
+          path: cmdrvl-${{ env.RELEASE_TAG }}-${{ matrix.target }}.${{ matrix.ext }}
           if-no-files-found: error
 
   release:
@@ -63,6 +73,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -71,11 +83,9 @@ jobs:
         working-directory: dist
         run: sha256sum cmdrvl-*.tar.gz cmdrvl-*.zip > SHA256SUMS
       - uses: sigstore/cosign-installer@v3
-        with:
-          cosign-release: v3.1.1
       - name: Sign SHA256SUMS
         run: |
-          cosign sign-blob --yes --new-bundle-format=false \
+          cosign sign-blob --yes \
             --output-signature dist/SHA256SUMS.sig \
             --output-certificate dist/SHA256SUMS.pem dist/SHA256SUMS
       - uses: dtolnay/rust-toolchain@stable
@@ -86,6 +96,8 @@ jobs:
           mv sbom.cdx.json dist/sbom.cdx.json
       - name: Generate provenance
         run: |
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          export SOURCE_SHA
           python3 - <<'PY'
           import json
           import os
@@ -106,7 +118,7 @@ jobs:
               "predicate": {
                   "buildDefinition": {
                       "buildType": "https://github.com/actions/runner",
-                      "externalParameters": {"workflow": "release.yml", "ref": os.environ["GITHUB_REF"], "sha": os.environ["GITHUB_SHA"]},
+                      "externalParameters": {"workflow": "release.yml", "ref": f"refs/tags/{os.environ['RELEASE_TAG']}", "sha": os.environ["SOURCE_SHA"]},
                   },
                   "runDetails": {"builder": {"id": f"{server}/{repo}/actions/runs/{run}"}},
               },
@@ -115,6 +127,7 @@ jobs:
           PY
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           body: |
             Install with `brew install cmdrvl/tap/cmdrvl`, or download the archive for your platform.
 
@@ -143,7 +156,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
           sha256sum -c SHA256SUMS --ignore-missing
         working-directory: dist
       - name: Render formula
@@ -152,7 +165,7 @@ jobs:
           import os
           from pathlib import Path
 
-          tag = os.environ["GITHUB_REF_NAME"]
+          tag = os.environ["RELEASE_TAG"]
           sums = dict(
               (name, digest)
               for digest, name in (line.split() for line in Path("dist/SHA256SUMS").read_text().splitlines())
@@ -217,6 +230,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/cmdrvl.rb
           if ! git diff --cached --quiet; then
-            git commit -m "cmdrvl $GITHUB_REF_NAME"
+            git commit -m "cmdrvl $RELEASE_TAG"
             git push
           fi

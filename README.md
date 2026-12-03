@@ -10,6 +10,8 @@ brew install cmdrvl/tap/cmdrvl
 
 Prebuilt binaries and signed checksums are available on the [GitHub Releases page](https://github.com/cmdrvl/cmdrvl/releases). To build from a checkout, run `cargo install --locked --path .`.
 
+If you already have a different `cmdrvl` earlier on PATH, run the Homebrew binary directly with `"$(brew --prefix)/bin/cmdrvl" --version`.
+
 ```bash
 cmdrvl doctor --json
 cmdrvl diff old.parquet new.parquet --key loan_id --json
