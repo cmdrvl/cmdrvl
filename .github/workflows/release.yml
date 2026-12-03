@@ -9,12 +9,17 @@ on:
         description: Existing release tag to rebuild, such as v0.1.0
         required: true
         type: string
+      cross_apple_silicon:
+        description: Cross-build Apple Silicon on Intel when an ARM runner is unavailable
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  CROSS_APPLE_SILICON: ${{ inputs.cross_apple_silicon && 'true' || 'false' }}
 
 jobs:
   build:
@@ -26,7 +31,9 @@ jobs:
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, ext: tar.gz }
           - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm, ext: tar.gz }
           - { target: x86_64-apple-darwin, os: macos-15-intel, ext: tar.gz }
-          - { target: aarch64-apple-darwin, os: macos-26, ext: tar.gz }
+          - target: aarch64-apple-darwin
+            os: ${{ inputs.cross_apple_silicon && 'macos-15-intel' || 'macos-26' }}
+            ext: tar.gz
           - { target: x86_64-pc-windows-msvc, os: windows-latest, ext: zip }
     steps:
       - uses: actions/checkout@v4
@@ -41,8 +48,18 @@ jobs:
         run: |
           version=$(cargo pkgid --locked | sed 's/.*[#@]//')
           test "$RELEASE_TAG" = "v$version"
-      - run: cargo test --locked --target ${{ matrix.target }}
+      - name: Run native tests
+        if: matrix.target != 'aarch64-apple-darwin' || !inputs.cross_apple_silicon
+        run: cargo test --locked --target ${{ matrix.target }}
+      - name: Run Intel tests and compile Apple Silicon test targets
+        if: matrix.target == 'aarch64-apple-darwin' && inputs.cross_apple_silicon
+        run: |
+          cargo test --locked --target x86_64-apple-darwin
+          cargo check --locked --all-targets --target aarch64-apple-darwin
       - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Check Apple Silicon archive architecture
+        if: matrix.target == 'aarch64-apple-darwin'
+        run: file target/aarch64-apple-darwin/release/cmdrvl | grep -E 'Mach-O.*arm64'
       - name: Package Unix archive
         if: matrix.ext == 'tar.gz'
         shell: bash
@@ -118,7 +135,12 @@ jobs:
               "predicate": {
                   "buildDefinition": {
                       "buildType": "https://github.com/actions/runner",
-                      "externalParameters": {"workflow": "release.yml", "ref": f"refs/tags/{os.environ['RELEASE_TAG']}", "sha": os.environ["SOURCE_SHA"]},
+                      "externalParameters": {
+                          "workflow": "release.yml",
+                          "ref": f"refs/tags/{os.environ['RELEASE_TAG']}",
+                          "sha": os.environ["SOURCE_SHA"],
+                          "cross_compiled_apple_silicon": os.environ["CROSS_APPLE_SILICON"] == "true",
+                      },
                   },
                   "runDetails": {"builder": {"id": f"{server}/{repo}/actions/runs/{run}"}},
               },
@@ -133,6 +155,8 @@ jobs:
 
             Verify the downloaded archive against `SHA256SUMS`. The release also includes the
             Sigstore signature and certificate, a CycloneDX SBOM, and build provenance.
+
+            ${{ inputs.cross_apple_silicon && 'The Apple Silicon archive was cross-built on Intel macOS. Tests ran on Intel and compiled for Apple Silicon.' || '' }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
