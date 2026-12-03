@@ -2,7 +2,25 @@
 
 > *One CLI front door for deterministic, agent-native data workflows.*
 
-**Status:** Early scaffolding. The underlying open-source CLI tools are live today under [github.com/cmdrvl](https://github.com/cmdrvl) and [`cmdrvl/homebrew-tap`](https://github.com/cmdrvl/homebrew-tap); `cmdrvl` is the unified porcelain CLI and local workflow runner being built on top of them.
+Install the wrapper and the three tools used by `diff` from the CMD+RVL Homebrew tap.
+
+```bash
+brew install cmdrvl/tap/cmdrvl
+```
+
+Prebuilt binaries and signed checksums are available on the [GitHub Releases page](https://github.com/cmdrvl/cmdrvl/releases). To build from a checkout, run `cargo install --locked --path .`.
+
+```bash
+cmdrvl doctor --json
+cmdrvl diff old.parquet new.parquet --key loan_id --json
+cmdrvl diff old.md new.md --json
+```
+
+For CSV, TSV, JSONL, Parquet, and Excel, `diff` runs `shape` first. If the tables are compatible, it returns the `rvl` report. Otherwise it returns the `shape` result and stops. Plain text, Markdown, and HTML use `redline`. The wrapper preserves each tool's report format, redacts data values by default, and disables witness recording for diff. Exit 0 indicates a positive result, 1 indicates a domain result such as a change or incompatible inputs, and 2 indicates a refusal or usage error.
+
+Use `cmdrvl capabilities --json` or `cmdrvl --describe` for the same embedded operator contract, `cmdrvl --schema` for the doctor schema, and `cmdrvl robot-docs guide` for agent instructions. `cmdrvl --robot-triage` reports which diff tools are present on PATH and how to install missing tools. Built-in discovery does not run the discovered executables.
+
+External commands installed as `cmdrvl-<name>` on PATH receive the arguments after `cmdrvl <name>`. Built-in names take precedence. Extensions control their own output, side effects, and exit status.
 
 > **Looking for zero-install browser verification?** Use **[`@cmdrvl/web`](https://github.com/cmdrvl/web)** to run the same Rust verification engines (`verify ground`, `redline`, `SHA-256`, `BLAKE3`) directly in a browser tab or Claude Artifact with zero server and zero file uploads. Use `cmdrvl` and the CLI suite below for local terminal workflows, AI coding agents, CI pipelines, and large datasets.
 
@@ -64,7 +82,7 @@ cmdrvl verify ./published/ --json
 
 ## Use the spine tools today
 
-While `cmdrvl` is under construction, the individual open-source tools are available now via Homebrew:
+The individual open-source tools are available via Homebrew:
 
 ```bash
 brew install cmdrvl/tap/{vacuum,cmdrvl-hash,fingerprint,profile,lock,shape,rvl,redline,verify,coverage,decoding,cmdrvl-benchmark,assess,canon,chart,portal,pack,twinning,veil,airlock}

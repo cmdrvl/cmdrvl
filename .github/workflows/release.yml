@@ -1,0 +1,222 @@
+name: Release Build Matrix
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, ext: tar.gz }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm, ext: tar.gz }
+          - { target: x86_64-apple-darwin, os: macos-15-intel, ext: tar.gz }
+          - { target: aarch64-apple-darwin, os: macos-15, ext: tar.gz }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, ext: zip }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Check release version
+        shell: bash
+        run: |
+          version=$(cargo pkgid --locked | sed 's/.*[#@]//')
+          test "$GITHUB_REF" = "refs/tags/v$version"
+      - run: cargo test --locked --target ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package Unix archive
+        if: matrix.ext == 'tar.gz'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p dist
+          cp "target/$TARGET/release/cmdrvl" LICENSE README.md dist/
+          tar -czf "cmdrvl-$GITHUB_REF_NAME-$TARGET.tar.gz" -C dist cmdrvl LICENSE README.md
+      - name: Package Windows archive
+        if: matrix.ext == 'zip'
+        shell: pwsh
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          Compress-Archive -Path "target/$env:TARGET/release/cmdrvl.exe", LICENSE, README.md -DestinationPath "cmdrvl-${env:GITHUB_REF_NAME}-${env:TARGET}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmdrvl-${{ matrix.target }}
+          path: cmdrvl-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        working-directory: dist
+        run: sha256sum cmdrvl-*.tar.gz cmdrvl-*.zip > SHA256SUMS
+      - uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: v3.1.1
+      - name: Sign SHA256SUMS
+        run: |
+          cosign sign-blob --yes --new-bundle-format=false \
+            --output-signature dist/SHA256SUMS.sig \
+            --output-certificate dist/SHA256SUMS.pem dist/SHA256SUMS
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@cargo-cyclonedx
+      - name: Generate SBOM
+        run: |
+          cargo cyclonedx --format json --override-filename sbom.cdx
+          mv sbom.cdx.json dist/sbom.cdx.json
+      - name: Generate provenance
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          dist = Path("dist")
+          subjects = [
+              {"name": name, "digest": {"sha256": digest}}
+              for digest, name in (line.split() for line in (dist / "SHA256SUMS").read_text().splitlines())
+          ]
+          server = os.environ["GITHUB_SERVER_URL"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run = os.environ["GITHUB_RUN_ID"]
+          provenance = {
+              "_type": "https://in-toto.io/Statement/v1",
+              "subject": subjects,
+              "predicateType": "https://slsa.dev/provenance/v1",
+              "predicate": {
+                  "buildDefinition": {
+                      "buildType": "https://github.com/actions/runner",
+                      "externalParameters": {"workflow": "release.yml", "ref": os.environ["GITHUB_REF"], "sha": os.environ["GITHUB_SHA"]},
+                  },
+                  "runDetails": {"builder": {"id": f"{server}/{repo}/actions/runs/{run}"}},
+              },
+          }
+          (dist / "provenance.intoto.jsonl").write_text(json.dumps(provenance) + "\n")
+          PY
+      - uses: softprops/action-gh-release@v2
+        with:
+          body: |
+            Install with `brew install cmdrvl/tap/cmdrvl`, or download the archive for your platform.
+
+            Verify the downloaded archive against `SHA256SUMS`. The release also includes the
+            Sigstore signature and certificate, a CycloneDX SBOM, and build provenance.
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/cmdrvl-*.tar.gz
+            dist/cmdrvl-*.zip
+            dist/SHA256SUMS
+            dist/SHA256SUMS.sig
+            dist/SHA256SUMS.pem
+            dist/sbom.cdx.json
+            dist/provenance.intoto.jsonl
+
+  homebrew:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate formula from published checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          sha256sum -c SHA256SUMS --ignore-missing
+        working-directory: dist
+      - name: Render formula
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          sums = dict(
+              (name, digest)
+              for digest, name in (line.split() for line in Path("dist/SHA256SUMS").read_text().splitlines())
+          )
+          lines = [
+              "# typed: false",
+              "# frozen_string_literal: true",
+              "",
+              "class Cmdrvl < Formula",
+              '  desc "One CLI for deterministic CMD+RVL data workflows"',
+              '  homepage "https://github.com/cmdrvl/cmdrvl"',
+              f'  version "{tag.removeprefix("v")}"',
+              '  license "MIT"',
+          ]
+          for platform, system in (("macos", "apple-darwin"), ("linux", "unknown-linux-gnu")):
+              lines += ["", f"  on_{platform} do"]
+              for cpu, arch in (("arm", "aarch64"), ("intel", "x86_64")):
+                  asset = f"cmdrvl-{tag}-{arch}-{system}.tar.gz"
+                  lines += [
+                      f"    on_{cpu} do",
+                      f'      url "https://github.com/cmdrvl/cmdrvl/releases/download/{tag}/{asset}"',
+                      f'      sha256 "{sums[asset]}"',
+                      "    end",
+                  ]
+              lines += ["  end"]
+          lines += [
+              "",
+              '  depends_on "cmdrvl/tap/redline"',
+              '  depends_on "cmdrvl/tap/rvl"',
+              '  depends_on "cmdrvl/tap/shape"',
+              "",
+              "  def install",
+              '    bin.install "cmdrvl"',
+              "  end",
+              "",
+              "  test do",
+              '    assert_match version.to_s, shell_output("#{bin}/cmdrvl --version")',
+              '    assert_match "operator.v1", shell_output("#{bin}/cmdrvl capabilities --json")',
+              "  end",
+              "end",
+          ]
+          Path("cmdrvl.rb").write_text("\n".join(lines) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homebrew-formula
+          path: cmdrvl.rb
+          if-no-files-found: error
+      - name: Push formula to tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::HOMEBREW_TAP_TOKEN is missing. The checked formula is in the homebrew-formula artifact."
+            exit 1
+          fi
+          gh auth setup-git
+          git clone https://github.com/cmdrvl/homebrew-tap.git tap
+          cp cmdrvl.rb tap/Formula/cmdrvl.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/cmdrvl.rb
+          if ! git diff --cached --quiet; then
+            git commit -m "cmdrvl $GITHUB_REF_NAME"
+            git push
+          fi
