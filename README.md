@@ -89,6 +89,8 @@ See **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)** to try all 17 interactive
 - **Classification, convergence & grading:** [`fingerprint`](https://cmdrvl.com/tools/fingerprint/) · [`canon`](https://cmdrvl.com/tools/canon/) · [`decoding`](https://cmdrvl.com/tools/decoding/) · [`benchmark`](https://cmdrvl.com/tools/benchmark/) · [`assess`](https://cmdrvl.com/tools/assess/)
 - **Local OS boundaries & twins (CLI-only, browser simulators/guides):** [`vacuum`](https://cmdrvl.com/tools/vacuum/) · [`veil`](https://cmdrvl.com/tools/veil/) · [`airlock`](https://cmdrvl.com/tools/airlock/) · [`twinning`](https://cmdrvl.com/tools/twinning/)
 
+**Pairing with hosted data & MCPs:** The `cmdrvl` CLI and spine tools run locally on your own files with zero external calls. When a workflow also needs upstream SEC filings, governed warehouse tables, lineage, or counterparty screening, pair local runs with free [**Receipts MCP**](https://cmdrvl.com/tools/receipts/), keyed [**EDGAR**](https://cmdrvl.com/tools/edgar/) / [**Reveal**](https://cmdrvl.com/tools/reveal/) / [**Data**](https://cmdrvl.com/tools/data/) / [**Evidence**](https://cmdrvl.com/tools/evidence/) / [**Vigil**](https://cmdrvl.com/tools/vigil/) / [**Signet**](https://cmdrvl.com/tools/signet/) MCPs ([full catalog](https://cmdrvl.com/mcp-servers/)), or the pay-per-call [**x402 Evidence Pack API**](https://cmdrvl.com/x402/). See an end-to-end 7-boundary walkthrough in [AI Needs More Structure](https://cmdrvl.com/blog/ai-needs-more-structure/) and architecture tradeoffs in [Open AI Stack vs. Hosted Workspaces](https://cmdrvl.com/compare/).
+
 ---
 
 ## License
