@@ -33,7 +33,7 @@ Use `cmdrvl capabilities --json` or `cmdrvl --describe` for the operator contrac
 
 External commands installed as `cmdrvl-<name>` on PATH receive the arguments after `cmdrvl <name>`. Built-in names take precedence. Extensions control their own output, side effects, and exit status.
 
-> **Looking for zero-install browser verification?** Use **[`@cmdrvl/web`](https://github.com/cmdrvl/web)** to run the same Rust verification engines (`verify ground`, `redline`, `SHA-256`, `BLAKE3`) directly in a browser tab or Claude Artifact with zero server and zero file uploads. Use `cmdrvl` and the CLI suite below for local terminal workflows, AI coding agents, CI pipelines, and large datasets.
+> **Looking for zero-install browser demos or Claude Artifacts?** Try all 15 open-source CLI tools offline in your browser at **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)**, or use **[`@cmdrvl/web`](https://github.com/cmdrvl/web)** to embed the shared Rust verification engines (`verify ground`, `redline`, `SHA-256`, `BLAKE3`) directly in a browser tab or Claude Artifact with zero server and zero file uploads. Use `cmdrvl` and the CLI suite below for local terminal workflows, AI coding agents, CI pipelines, and large datasets.
 
 For the full end-to-end architectural blueprint — the **L0–L10 Epistemic Tower**, **Boundary Plane (`veil` + `airlock`)**, **Counterfactual Twin Plane (`twinning`)**, **Fractal `control.v0` Grammar**, **4 Accretion Ratchets**, and **Multi-Agent Handoff** — see **[docs/SYSTEM_ARCHITECTURE.md](./docs/SYSTEM_ARCHITECTURE.md)**.
 
@@ -41,7 +41,7 @@ For the full end-to-end architectural blueprint — the **L0–L10 Epistemic Tow
 
 ## Why `cmdrvl` exists
 
-The CMD+RVL spine ships focused, deterministic Rust tools — `shape`, `rvl`, `redline`, `profile`, `verify`, `coverage`, `benchmark`, `assess`, `fingerprint`, `vacuum`, `hashbytes`, `lock`, `pack`, `canon`, `chart`, `portal` (`portal-compiler`, `portal-gate`, `covenant`), `decoding`, `twinning`, `veil`, and `airlock` — so AI coding agents get **verifiable facts instead of guesses** about data.
+The CMD+RVL spine ships focused, deterministic Rust tools — [`shape`](https://cmdrvl.com/tools/shape/), [`rvl`](https://cmdrvl.com/tools/rvl/), `redline`, [`profile`](https://cmdrvl.com/tools/profile/), [`verify`](https://cmdrvl.com/tools/verify/), `coverage`, [`benchmark`](https://cmdrvl.com/tools/benchmark/), [`assess`](https://cmdrvl.com/tools/assess/), [`fingerprint`](https://cmdrvl.com/tools/fingerprint/), [`vacuum`](https://cmdrvl.com/tools/vacuum/), [`hashbytes`](https://cmdrvl.com/tools/hash/), [`lock`](https://cmdrvl.com/tools/lock/), [`pack`](https://cmdrvl.com/tools/pack/), [`canon`](https://cmdrvl.com/tools/canon/), `chart`, `portal` (`portal-compiler`, `portal-gate`, `covenant`), [`decoding`](https://cmdrvl.com/tools/decoding/), [`twinning`](https://cmdrvl.com/tools/twinning/), [`veil`](https://cmdrvl.com/tools/veil/), and [`airlock`](https://cmdrvl.com/tools/airlock/) — so AI coding agents get **verifiable facts instead of guesses** about data.
 
 Chaining standalone binaries works for custom pipelines, but an agent in the driver's seat needs **one cold-start orientation call, one token-bounded control grammar (`brief` / `delta` / `frontier`), typed `next_actions[]`, and zero-ceremony composition** across local checks, synthetic twins, and sealed receipts without leaking raw sensitive data into model context.
 
@@ -81,7 +81,13 @@ The individual open-source tools are available via Homebrew:
 brew install cmdrvl/tap/{vacuum,cmdrvl-hash,fingerprint,profile,lock,shape,rvl,redline,verify,coverage,decoding,cmdrvl-benchmark,assess,canon,chart,portal,pack,twinning,veil,airlock}
 ```
 
-See [github.com/cmdrvl](https://github.com/cmdrvl) for the full tool catalog, and the [Agent Operator Guide (`AGENT_PROMPT.md`)](https://github.com/cmdrvl/.github/blob/main/profile/AGENT_PROMPT.md) or [System Prompt (`SYSTEM_PROMPT.md`)](https://github.com/cmdrvl/.github/blob/main/profile/SYSTEM_PROMPT.md) for AI coding agent usage.
+See **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)** to try all 15 interactive offline CLI demos in your browser, [github.com/cmdrvl](https://github.com/cmdrvl) for the full repository catalog, and the [Agent Operator Guide (`AGENT_PROMPT.md`)](https://github.com/cmdrvl/.github/blob/main/profile/AGENT_PROMPT.md) or [System Prompt (`SYSTEM_PROMPT.md`)](https://github.com/cmdrvl/.github/blob/main/profile/SYSTEM_PROMPT.md) for AI coding agent usage.
+
+**Interactive browser walkthroughs & simulators:**
+- **Diff & comparability:** [`rvl`](https://cmdrvl.com/tools/rvl/) · [`shape`](https://cmdrvl.com/tools/shape/) · [`profile`](https://cmdrvl.com/tools/profile/)
+- **Verification & sealing:** [`verify`](https://cmdrvl.com/tools/verify/) · [`pack`](https://cmdrvl.com/tools/pack/) · [`lock`](https://cmdrvl.com/tools/lock/) · [`hashbytes`](https://cmdrvl.com/tools/hash/)
+- **Classification, convergence & grading:** [`fingerprint`](https://cmdrvl.com/tools/fingerprint/) · [`canon`](https://cmdrvl.com/tools/canon/) · [`decoding`](https://cmdrvl.com/tools/decoding/) · [`benchmark`](https://cmdrvl.com/tools/benchmark/) · [`assess`](https://cmdrvl.com/tools/assess/)
+- **Local OS boundaries & twins (CLI-only, browser simulators/guides):** [`vacuum`](https://cmdrvl.com/tools/vacuum/) · [`veil`](https://cmdrvl.com/tools/veil/) · [`airlock`](https://cmdrvl.com/tools/airlock/) · [`twinning`](https://cmdrvl.com/tools/twinning/)
 
 ---
 
