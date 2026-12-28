@@ -118,18 +118,16 @@ class VeilGuard(E2ETestCase):
         self.assert_redacted("witness ledger (veil-authorized tools)", ws.witness.read_bytes(),
                              ws.control_witness.read_bytes())
 
-    def test_explicit_on_protected_files(self):
-        commands = (
+    def test_explicit_on_protected_files_is_denied(self):
+        for command in (
             f"rvl {PAIR} --explicit",
             f"rvl {PAIR} --explicit=true",
             f"shape --explicit {PAIR}",
             "profile stats protected/new.csv --explicit",
             "verify run rules.verify.json --bind input=protected/new.csv --explicit",
-        )
-        decisions = {command: self.decide("Bash", {"command": command}) for command in commands}
-        # Required behaviour is "deny" for each. The recorded failure is that none is denied.
-        self.known("veil-allows-explicit-on-protected",
-                   all(answer != "deny" for answer in decisions.values()), decisions)
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.decide("Bash", {"command": command}), "deny")
 
 
 class Upstream:

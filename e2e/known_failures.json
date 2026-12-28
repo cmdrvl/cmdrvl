@@ -1,10 +1,5 @@
 {
   "known_failures": {
-    "veil-allows-explicit-on-protected": {
-      "repo": "cmdrvl/veil",
-      "bead": "bd-en1",
-      "summary": "Released veil allows spine tools with --explicit on protected files. bd-en1 is fixed on veil main but not in a release."
-    },
     "twinning-port-zero-no-readiness": {
       "repo": "cmdrvl/twinning",
       "bead": "bd-709s",

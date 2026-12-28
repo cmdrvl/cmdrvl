@@ -101,11 +101,11 @@
     },
     "veil": {
       "sha256": {
-        "veil-v0.4.2-darwin-arm64.tar.gz": "019c4ae9a1ead680f5ef49a4ba85e21b24bb15cbfe984f569fe4674fadd6b718",
-        "veil-v0.4.2-darwin-x86_64.tar.gz": "4c57de9b2c7f73a60bc4a229eff8837d71c898e37aa46715004c154e90f99bf8",
-        "veil-v0.4.2-linux-x86_64.tar.gz": "5877e5a184637c28ac17a9b3a1193b2e4333036f73a930f55ab72488f2e5793a"
+        "veil-v0.8.3-darwin-arm64.tar.gz": "ee9a92956921ff73f3fce8457dc6f43b4605ccb7d420c0a550c58ce33facf61c",
+        "veil-v0.8.3-darwin-x86_64.tar.gz": "3806799a5176ee1c455b15baca10a0cd928ef5ba6cf04bfdabebdff7521b629d",
+        "veil-v0.8.3-linux-x86_64.tar.gz": "ddd7219ca521fa5ed365a92bebb807f9d6891f38c520b798bf79a0dd977dcfe7"
       },
-      "tag": "v0.4.2"
+      "tag": "v0.8.3"
     },
     "verify": {
       "sha256": {
